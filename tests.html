@@ -1,0 +1,51 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><title>Перевірка алгоритмів</title>
+<link rel="stylesheet" href="style.css">
+<main><h1>Перевірка алгоритмів</h1><ol></ol><p id="summary"></p></main>
+<script src="geometry.js"></script><script src="codec.js"></script><script>
+'use strict';
+let passed=0,total=0;
+function test(title,fn){
+  const li=document.createElement('li');
+  total++;
+  try{if(!fn())throw Error('Невідповідність');passed++;li.textContent='✓ '+title;}
+  catch(e){li.textContent='× '+title+' · '+e;li.style.color='brown';}
+  document.querySelector('ol').append(li);
+}
+function eq(a,b){return a.length===b.length&&a.every((v,i)=>Math.abs(v-b[i])<1e-8);}
+test('Відрізки у восьми октантах, вертикаль, горизонталь та одна точка',()=>{
+ for(let x=-8;x<=8;x++)for(let y=-8;y<=8;y++){
+  const a=[];line(0,0,x,y,(u,v)=>a.push([u,v]));
+  if(a.length!==Math.max(Math.abs(x),Math.abs(y))+1||!eq(a[0],[0,0])||!eq(a.at(-1),[x,y]))return false;
+  if(!a.every(([u,v],i)=>!i||Math.max(Math.abs(u-a[i-1][0]),Math.abs(v-a[i-1][1]))===1))return false;
+ }
+ return true;
+});
+test('Кох: 3 · 4ⁿ ланок і замкнений контур для рівнів 0–5',()=>{
+ for(let i=0;i<=5;i++){
+ const a=segments(1,i);
+ if(a.length!==3*4**i||!a.every((pair,j)=>eq(pair[1],a[(j+1)%a.length][0])))return false;
+ }
+ return true;
+});
+test('Поворот на 90° навколо (10, 10)',()=>eq(transform([13,10],10,10,1,90,0,0),[10,13]));
+test('Масштаб і зсув',()=>eq(transform([12,14],10,10,2,0,-4,5),[10,23]));
+test('Нерухомість центра без зсуву',()=>eq(transform([7,3],7,3,1.5,-75,0,0),[7,3]));
+test('RGB → Gray: червоний, чорний та білий',()=>eq(convert([255,0,0],0,0),[76,76,76])&&eq(convert([0,0,0],0,0),[0,0,0])&&eq(convert([255,255,255],0,0),[255,255,255]));
+for(const mode of [1,2])test('Зворотність '+(mode===1?'HSL':'HSV')+' для 4096 кольорів',()=>{
+ for(let i=0;i<4096;i++){
+   const rgb=[i>>8,(i>>4)&15,i&15].map(v=>v*17);
+   if(!eq(rgb,convert(rgb,mode,0)))return false;
+ }
+ return true;
+});
+test('Зміна тону червоного на +120°',()=>eq(convert([255,0,0],1,120),[0,255,0]));
+test('Світлота і підсилення з обмеженням каналів',()=>eq(recolor([255,157,73],-8,110),[255,149,35]));
+for(const n of [0,1,254,255,256,510,511])test('RLE · '+n+' однакових пікселів',()=>{
+ const a=new Uint8Array(n*3).fill(33), b=rle(a);return b.length===4*Math.ceil(n/255)&&eq(a,unrle(b));
+});
+let seed=11;
+const noise=Uint8Array.from({length:300000},()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed>>>24;});
+for(const [desc,bytes] of [['порожній потік',new Uint8Array()],['серія',new Uint8Array(3000).fill(7)],['заповнення словника',noise]])test('LZW · '+desc,()=>eq(bytes,unlzw(lzw(bytes))));
+test('RLE · потік зі змінними кольорами',()=>eq(noise,unrle(rle(noise))));
+document.getElementById('summary').textContent='Пройдено '+passed+' із '+total;
+</script></html>

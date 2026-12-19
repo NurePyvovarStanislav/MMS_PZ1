@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Растр • Мультимедіа-системи</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="bar"><strong><b>◩</b> Растр</strong><nav><button class="on">Графіка</button><button>Колір</button><button>Стиснення</button></nav><span>ПЗ 01 &nbsp; / &nbsp; ПЗПІ-23-9</span></div></header>
+<main>
+<section id="geometry">
+<div class="top"><h1>Побудова фігури</h1><div><button id="reset">Скинути</button> <button class="primary" id="save">Зберегти PNG ↓</button></div></div>
+<div class="layout">
+<div class="frame"><div class="cap"><strong id="method"></strong><span id="count"></span></div><canvas id="drawing" width="720" height="500"></canvas>
+<div class="cap"><span><i></i> <span id="point"></span></span><span>Клацніть на полі, щоб обрати центр</span></div></div>
+<aside>
+<label>Фігура<select id="shape"><option>Кристал · Брезенгем</option><option>Сніжинка · Кох</option></select></label>
+<div id="depthRow"></div><div id="motion"></div>
+<div class="pair"><label>Центр X<input id="cx" type="number" min="0" max="719" value="360"></label><label>Центр Y<input id="cy" type="number" min="0" max="499" value="250"></label></div>
+<hr>
+<div class="pair"><label>Колір<input type="color" id="ink" value="#61e3d3"></label><label>Штрих<select id="thick"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label></div>
+<div id="light"></div>
+<div class="swatch"><span id="chip"></span><code id="rgb"></code></div>
+</aside></div></section>
+<section hidden>
+<div class="top"><h1>Перетворення кольору</h1><button class="primary" id="saveColor">Зберегти результат ↓</button></div>
+<div class="controls"><label>Джерело<select id="source"></select></label><label>Перетворення<select id="model"><option>RGB → градації сірого</option><option>RGB → HSL → RGB</option><option>RGB → HSV → RGB</option></select></label>
+<label class="file">Власне зображення ↑<input type="file" accept="image/*" id="upload"></label></div>
+<div id="hueBox" hidden></div>
+<div class="two"><div class="frame"><div class="cap"><strong>Оригінал</strong><span>RGB</span></div><canvas id="original"></canvas><div class="cap" id="p1"></div></div><div class="frame"><div class="cap"><strong>Результат</strong><span id="mode"></span></div><canvas id="converted"></canvas><div class="cap" id="p2"></div></div></div>
+<p id="colorTip"></p>
+</section>
+<section hidden>
+<div class="top"><h1>Порівняння стиснення</h1><div><button id="csv" disabled>Експорт CSV ↓</button> <button class="primary" id="run">Виконати вимірювання</button></div></div>
+<div class="controls"><label>Набір зображень<select id="set"><option>Усі 6 зразків</option><option>Зображення з вкладки «Колір»</option></select></label><div id="qualityBox"></div><div id="roundBox"></div></div>
+<div id="thumbs"></div>
+<div class="frame"><div class="cap"><strong id="status" aria-live="polite">Виберіть параметри та запустіть вимірювання</strong><span>RGB · 24 біти/піксель</span></div>
+<div class="scroll"><table><thead><tr><th>Зображення</th><th>Метод</th><th>До, Б</th><th>Після, Б</th><th>До / після</th><th>Час, мс</th><th>Точність</th><th>Файл</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<p>Час кодування — медіана після прогріву. Для RLE і LZW перевіряються всі байти, для JPEG обчислюється PSNR у дБ. Коефіцієнт нижче 1 означає збільшення обсягу.</p>
+</section>
+<footer>Мультимедіа-системи &nbsp; / &nbsp; Пивовар Станіслав <span>JavaScript + Canvas 2D</span></footer>
+</main><script src="photos.js"></script><script src="geometry.js"></script><script src="codec.js"></script><script src="app.js"></script></html>
